@@ -154,6 +154,11 @@ html.lang-in .lang-fade { opacity: 1; transform: none; transition: opacity 0.3s 
 .legacy-plate font { color: inherit; }
 .legacy-plate img { display: inline-block; max-width: none; margin: 4px; }
 .legacy-plate p { text-wrap: auto; }
+/* 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N2): 폰에서 게시글 본문의 격자 표(유공압자료 등)가
+   화면 폭에 억지로 맞춰져 마지막 칸이 2~3글자씩 세로로 내려오던 것 — 읽을 만한 최소 폭을 주고 상자 안에서 옆으로 밀리게. */
+@media (max-width: 639px) {
+  .post-plate .legacy-plate table[width="100%"][bgcolor]:not(.conA) { min-width: 560px; }
+}
 
 /* ── 모션 감소 선호 사용자: 페이드/회전 트랜지션 억제 ── */
 @media (prefers-reduced-motion: reduce) {

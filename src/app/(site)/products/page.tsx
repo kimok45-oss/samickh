@@ -98,7 +98,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   </span>
                 </summary>
                 <div className="pb-6 pt-1">
-                  <LegacyPlate html={body} />
+                  {/* 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N5): 외형치수 그림 alt=제품명 */}
+                  <LegacyPlate html={body} alt={title} />
                 </div>
               </details>
             </li>

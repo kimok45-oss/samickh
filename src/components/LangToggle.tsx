@@ -44,7 +44,8 @@ export function LangToggle({ lang = "ko" }: { lang?: Lang }) {
             type="button"
             onClick={() => switchLang(l)}
             aria-current={lang === l ? "true" : undefined}
-            className={lang === l ? "font-semibold" : "opacity-50 hover:opacity-100"}
+            // 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N6): 누름 영역만 키움(안쪽 여백 + 같은 크기 음수 여백 — 보이는 자리 그대로)
+            className={`-mx-1 -my-1.5 px-1 py-1.5 ${lang === l ? "font-semibold" : "opacity-50 hover:opacity-100"}`}
           >
             {/* ⚠️ "ko".toUpperCase() = "KO" 이므로 한국 관례인 "KR"로 직접 매핑 */}
             {l === "ko" ? "KR" : "EN"}

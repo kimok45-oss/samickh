@@ -75,8 +75,9 @@ export default function SeriesLedger({ items, lang }: { items: SeriesRow[]; lang
                     className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 py-4 transition-colors hover:bg-bg-raised sm:grid-cols-[1fr_150px_130px_288px] sm:gap-6"
                   >
                     {/* 계열명 — 주인공(단일 표기, 보조 영문 줄 제거: 직관 우선, 오너 피드백) */}
+                    {/* 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N1): 폰에서 영문 계열명이 한 줄 말줄임으로 잘리던 것 — 폰은 줄바꿈해 끝까지(320px 에서 두 줄로도 4개가 잘려 제한 없음), 데스크톱은 그대로 */}
                     <span className="min-w-0">
-                      <span className="block truncate text-[15.5px] font-medium text-ink group-hover:underline group-hover:underline-offset-4 sm:text-[17px]">
+                      <span className="block text-[15.5px] sm:truncate font-medium text-ink group-hover:underline group-hover:underline-offset-4 sm:text-[17px]">
                         {s.name}
                       </span>
                     </span>

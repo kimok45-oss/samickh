@@ -40,7 +40,8 @@ export default function ContactTail({ lang, tel }: { lang: Lang; tel: string }) 
                 {" "}
                 <span className="whitespace-nowrap">
                   {t.tel}{" "}
-                  <a href={href} className="tnum font-semibold text-ink underline-offset-4 hover:underline">
+                  {/* 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N6): 인라인 위아래 여백은 줄 높이를 안 바꾸고 누름 영역만 24px 이상으로 */}
+                  <a href={href} className="py-1 tnum font-semibold text-ink underline-offset-4 hover:underline">
                     {tel}
                   </a>
                 </span>

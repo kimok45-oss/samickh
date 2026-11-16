@@ -65,7 +65,8 @@ export default function PostDetail({
 
       <div className="py-8">
         {body.trim() ? (
-          <LegacyPlate html={body} />
+          // 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N2·N5): 표 넘침 안내 + 그림 alt=글 제목
+          <LegacyPlate html={body} alt={title} scrollHint={t.scrollHint} className="post-plate" />
         ) : (
           <p className="text-[14px] text-ink-faint">{t.noBody}</p>
         )}

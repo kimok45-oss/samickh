@@ -35,6 +35,8 @@ export const STR: Record<Lang, Record<string, string>> = {
     attachments: "첨부파일",
     date: "작성일",
     noBody: "본문이 없습니다.",
+    // 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N2)
+    scrollHint: "옆으로 밀어 보기",
     home: "홈",
     total: "총",
     items: "건",
@@ -95,6 +97,8 @@ export const STR: Record<Lang, Record<string, string>> = {
     attachments: "Attachments",
     date: "Date",
     noBody: "No content.",
+    // 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N2)
+    scrollHint: "Swipe to see more",
     home: "Home",
     total: "Total",
     items: "items",

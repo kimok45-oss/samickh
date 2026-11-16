@@ -1,5 +1,6 @@
 // /news/industry/[slug] — 업계관련뉴스 상세.
 import { pageMetadataI18n } from "@/lib/seo/metadata";
+import { postDescriptions } from "@/lib/seo/post-desc";
 import { getLang } from "@/lib/lang";
 import { getPostBySlug } from "@/lib/board";
 import { BoardDetailScreen } from "@/components/board/BoardScreens";
@@ -12,6 +13,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pageMetadataI18n({
     titleKo: post.title,
     titleEn: post.titleEn ?? post.title,
+    // 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N4): 글마다 다른 검색 설명
+    ...postDescriptions(post, { ko: "업계관련뉴스", en: "Industry News" }),
     path: `/news/industry/${post.slug}`,
     type: "article",
     publishedTime: post.origDate?.toISOString(),

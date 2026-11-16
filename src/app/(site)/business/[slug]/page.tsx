@@ -142,7 +142,8 @@ export default async function SeriesDetailPage({ params }: { params: Promise<{ s
           {L("기본사양", "STANDARD SPECIFICATION")}
         </h2>
         <div className="mt-4">
-          <LegacyPlate html={specTable} />
+          {/* 2026-11-14 오너 '피네 제외하고 수정'(전체페이지점검 SMK-N5) */}
+          <LegacyPlate html={specTable} alt={dispName} />
         </div>
       </Reveal>
 
