@@ -69,10 +69,10 @@ export async function POST(req: NextRequest) {
   if (file instanceof File && file.size > 0) {
     const { stored, err } = await storeQuoteFile(file);
     if (err === "toobig") {
-      return json(false, msg(`첨부는 ${MAX_FILE_MB}MB 이하만 가능합니다.`, `Attachment must be under ${MAX_FILE_MB}MB.`), 400);
+      return json(false, msg(`첨부는 ${MAX_FILE_MB}MB 이하만 가능합니다.`, `Attachment must be under ${MAX_FILE_MB}MB.`), 413);
     }
     if (err) {
-      return json(false, msg("허용되지 않는 파일 형식입니다. (pdf·zip·jpg·png·gif·dwg·dwf)", "File type not allowed. (pdf, zip, jpg, png, gif, dwg, dwf)"), 400);
+      return json(false, msg("허용되지 않는 파일 형식입니다. (pdf·zip·jpg·png·gif·dwg·dwf)", "File type not allowed. (pdf, zip, jpg, png, gif, dwg, dwf)"), 415);
     }
     fileName = stored!.fileName;
     storeName = stored!.storeName;

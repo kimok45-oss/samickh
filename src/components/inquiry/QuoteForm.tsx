@@ -3,8 +3,9 @@
 // 견적요청 폼 — 원문 estimate.php 필드 구성(회사명·성명·전화3·휴대폰3·주소·이메일·내용·파일첨부).
 // 파일첨부 때문에 서버액션(bodySizeLimit 1MB) 대신 /api/quote 로 multipart fetch 제출.
 // `?code=` 프리필: 주문방법/제품에서 넘어온 형번을 내용 상단에 삽입.
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import type { Lang } from "@/lib/lang";
+import { showResult } from "@/lib/show-result";
 
 const field =
   "w-full rounded border border-line bg-bg-raised px-4 py-3 text-[14.5px] text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ink-dim";
@@ -22,6 +23,7 @@ const T = {
     message: "내용",
     file: "파일첨부",
     fileHint: "pdf·zip·jpg·png·gif·dwg·dwf · 최대 20MB",
+    fileTooBig: "20MB가 넘는 파일이라 뺐습니다. 더 작은 파일을 골라 주세요.",
     agree: "개인정보 수집·이용(견적 회신 목적)에 동의합니다.",
     privacy: "개인정보처리방침",
     submit: "견적요청 보내기",
@@ -40,6 +42,7 @@ const T = {
     message: "Message",
     file: "Attachment",
     fileHint: "pdf, zip, jpg, png, gif, dwg, dwf · up to 20MB",
+    fileTooBig: "That file is over 20MB, so it was removed. Please choose a smaller one.",
     agree: "I agree to the collection and use of personal information for the quote reply.",
     privacy: "Privacy Policy",
     submit: "Request a Quote",
@@ -64,6 +67,14 @@ export default function QuoteForm({
   const t = T[lang];
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  // 2026-12-27 오너 '그거수정해주고': 너무 큰 파일은 고른 자리에서 뺀다. 서버까지 가면 오류 화면이 떠 쓴 글까지 사라질 수 있다.
+  const [fileNote, setFileNote] = useState("");
+  const onPickFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const tooBig = (e.target.files?.[0]?.size ?? 0) > 20 * 1024 * 1024;
+    if (tooBig) e.target.value = "";
+    setFileNote(tooBig ? t.fileTooBig : "");
+  };
 
   const lines = [
     prefillProduct ? (lang === "ko" ? `제품: ${prefillProduct}` : `Product: ${prefillProduct}`) : "",
@@ -82,6 +93,8 @@ export default function QuoteForm({
         body: new FormData(e.currentTarget),
       });
       const j = (await res.json().catch(() => null)) as { ok?: boolean; message?: string } | null;
+      // 파일 때문에 거절되면(413 용량·415 형식) 그 파일만 뗀다. 안 떼면 같은 파일로 계속 거절된다.
+      if ((res.status === 413 || res.status === 415) && fileRef.current) fileRef.current.value = "";
       setResult({ ok: Boolean(j?.ok), message: j?.message || t.fail });
     } catch {
       setResult({ ok: false, message: t.fail });
@@ -92,7 +105,7 @@ export default function QuoteForm({
 
   if (result?.ok) {
     return (
-      <div role="status" className="border border-line bg-bg-raised px-6 py-14 text-center">
+      <div ref={showResult} role="status" className="border border-line bg-bg-raised px-6 py-14 text-center">
         <p className={lang === "ko" ? "text-[14px] font-bold text-ink-faint" : "font-mono text-[13px] font-bold uppercase tracking-[0.16em] text-ink-faint"}>
           {t.done}
         </p>
@@ -153,13 +166,20 @@ export default function QuoteForm({
       <div className="mt-5">
         <label className={labelCls} htmlFor="qt-file">{t.file}</label>
         <input
+          ref={fileRef}
           id="qt-file"
           name="file"
           type="file"
+          onChange={onPickFile}
           accept=".pdf,.zip,.jpg,.jpeg,.png,.gif,.dwg,.dwf"
           className="block w-full text-[13px] text-ink-dim file:mr-3 file:cursor-pointer file:rounded file:border file:border-line file:bg-bg-raised file:px-4 file:py-2 file:text-[12.5px] file:font-semibold file:text-ink-dim"
         />
         <p className="mt-1.5 text-[12px] text-ink-faint">{t.fileHint}</p>
+        {fileNote && (
+          <p role="alert" className="mt-1.5 text-[12px] font-semibold text-ink">
+            {fileNote}
+          </p>
+        )}
       </div>
 
       <label className="mt-5 flex items-start gap-2.5 text-[13px] text-ink-dim">

@@ -2,10 +2,10 @@
 
 // 온라인문의 폼 — useActionState + 허니팟 + (서버) rate-limit·검증. 머신 다크 토큰.
 // 원문 온라인문의는 "상담폼을 설정해 주세요"(미구성 빈 페이지) — 표준 문의폼으로 구성(계약 §8).
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { submitInquiry, type InquiryState } from "@/lib/inquiry-action";
 import type { Lang } from "@/lib/lang";
+import { showResult } from "@/lib/show-result";
 
 const initial: InquiryState = { ok: false, message: "" };
 
@@ -43,8 +43,7 @@ const T = {
   },
 } as const;
 
-function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
-  const { pending } = useFormStatus();
+function SubmitButton({ label, pendingLabel, pending }: { label: string; pendingLabel: string; pending: boolean }) {
   return (
     <button
       type="submit"
@@ -57,12 +56,20 @@ function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: st
 }
 
 export default function InquiryForm({ lang = "ko" }: { lang?: Lang }) {
-  const [state, action] = useActionState(submitInquiry, initial);
+  const [state, action, pending] = useActionState(submitInquiry, initial);
+  // 2026-12-27 오너 '그거수정해주고'(문의 폼 글 지워짐): 리액트는 form action 이 끝나면 거절됐을 때도 칸을 다 비운다.
+  //   그래서 직접 보내 쓴 글을 그대로 둔다(스크립트가 꺼진 브라우저는 action 으로 그대로 보낸다).
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (pending) return;
+    const data = new FormData(e.currentTarget);
+    startTransition(() => action(data));
+  };
   const t = T[lang];
 
   if (state.ok) {
     return (
-      <div role="status" className="border border-line bg-bg-raised px-6 py-14 text-center">
+      <div ref={showResult} role="status" className="border border-line bg-bg-raised px-6 py-14 text-center">
         <p className={lang === "ko" ? "text-[14px] font-bold text-ink-faint" : "font-mono text-[13px] font-bold uppercase tracking-[0.16em] text-ink-faint"}>
           {lang === "ko" ? "접수 완료" : "RECEIVED"}
         </p>
@@ -72,7 +79,7 @@ export default function InquiryForm({ lang = "ko" }: { lang?: Lang }) {
   }
 
   return (
-    <form action={action} className="border border-line bg-bg-panel p-6 sm:p-8">
+    <form action={action} onSubmit={onSubmit} className="border border-line bg-bg-panel p-6 sm:p-8">
       <input type="hidden" name="lang" value={lang} />
       {/* 허니팟 — 화면 밖 숨김. 봇이 채우면 서버가 저장 없이 무시 */}
       <div className="absolute left-[-9999px] top-[-9999px]" aria-hidden="true">
@@ -126,7 +133,7 @@ export default function InquiryForm({ lang = "ko" }: { lang?: Lang }) {
       )}
 
       <div className="mt-7">
-        <SubmitButton label={t.submit} pendingLabel={t.sending} />
+        <SubmitButton label={t.submit} pendingLabel={t.sending} pending={pending} />
       </div>
     </form>
   );
